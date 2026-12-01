@@ -157,8 +157,10 @@ The site team prepares the cluster and the services listed below.
 Required prerequisites:
 
 1. Healthy existing cluster, explicit kubectl context, and a namespace created
-   by the site. The deployment account needs to inspect the PVC and runtime
-   Secret and manage the application resources in that namespace.
+   by the site. The account used by `cosiflowctl deploy` needs permission to
+   get that Namespace object at cluster scope, inspect the PVC and runtime
+   Secret, and manage the application resources in the namespace. Airflow
+   application roles are separate from these Kubernetes permissions.
 2. RWX PVC already Bound and its root mounted at `shared_path` on this host.
    Runtime directories must be writable by configured UID/GID.
 3. PostgreSQL and compatible GCN MySQL endpoints reachable from pods, including
@@ -191,10 +193,15 @@ three-machine rehearsal, `cosi-1` ran the FasTP workers and served NFS,
 The database endpoints refer to services that the site has already deployed.
 
 Run these commands from the administration host. Replace `YOUR-CONTEXT` with
-the context in your YAML and confirm the expected nodes are Ready.
+the context in your YAML and `YOUR-NAMESPACE` with the configured namespace.
+Use the same Kubernetes credentials as for deployment. Proceed only if
+`auth can-i` returns `yes`. If your account can list nodes, use `get nodes` to
+confirm the expected nodes are Ready. Otherwise, ask the site team to confirm.
 
 ```bash
 SITE="$HOME/.config/cosiflow-kubernetes/site.yaml"
+kubectl --context YOUR-CONTEXT auth can-i get namespace/YOUR-NAMESPACE
+# Optional. Requires permission to list nodes at cluster scope.
 kubectl --context YOUR-CONTEXT get nodes -o wide
 ./deployment/cosiflowctl validate --config "$SITE"
 ./deployment/cosiflowctl plan --config "$SITE" \
@@ -251,6 +258,19 @@ kubectl --context YOUR-CONTEXT -n YOUR-NAMESPACE \
 If your kubeconfig is on a remote node, run the same `kubectl` command there and
 run `ssh -N -L 18082:127.0.0.1:18082 USER@NODE` on your workstation. Open
 `http://127.0.0.1:18082/` from the workstation.
+
+Before triggering any DAGs, check Airflow from the workstation while the
+port-forward is active:
+
+```bash
+curl -fsS http://127.0.0.1:18082/health
+```
+
+Open the Web UI and verify that both `scheduler.status` and
+`metadatabase.status` in the health response are `healthy`. The HTTP status
+alone is insufficient to confirm component health. If connectivity fails
+during startup, wait for the webserver to listen, restart the port-forward
+if it exited, and repeat the check before starting scientific acceptance.
 
 ## Scientific acceptance after either deployment
 

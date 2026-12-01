@@ -177,5 +177,7 @@ clean installation belong to the subsequent acceptance phase.
 generic `module-pipelines` installation Jobs, default executor selection,
 component/worker placement, resources and spec-hashed bootstrap Jobs. The original
 JSON renderer remains compatible. The new CLI does not provision cluster,
-namespace, database, NFS or Secret infrastructure. See `deployment/README.md`
-in the repository for the ordered workflow and isolated acceptance procedure.
+namespace, database, NFS or Secret infrastructure. Follow the
+[operational Kubernetes deployment guide](https://github.com/cositools/cosiflow/blob/HEAD/deployment/README.md#test-3-isolated-kubernetes-installation)
+to check the deployment account's Kubernetes permissions before deploying
+and verify Airflow health before triggering the acceptance DAGs.
