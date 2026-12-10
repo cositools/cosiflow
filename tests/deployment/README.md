@@ -154,7 +154,7 @@ tar -czf - --no-xattrs --no-mac-metadata -C "$GUIDE/deployment" science.py airfl
 guest cosi-4 'python3 ~/deployment/science.py compose ~/compose-evidence'
 ```
 
-[`science.py`](science.py) and [`airflow-check.py`](airflow-check.py) verify the executor, the absence of import errors, and the status of `init_pipelines` (GeD, DC4, `tdrss` parameters, 50-second window).
+[`science.py`](science.py) and [`airflow-check.py`](airflow-check.py) verify the executor, the absence of import errors, and the status of `init_pipelines` (GeD, DC4, the installed FasTP revision's default destination, 50-second margin).
 They read the product path from XCom and launch `cosidag_GeD` only on the event initialized with `level=1` and `auto_retrig=false`.
 The `TEST SUCCESSFUL ✅` confirmation requires the success of both DAGs, successful GeD finalization, product files, and an entry in the local GCN outbox, with no send attempts.
 In Kubernetes, the check also requires that the task pods have completed on the intended compute node.

@@ -9,7 +9,7 @@ application:
 module-pipelines:
 - name: fast-transient-analysis-pipeline
   repository: https://github.com/cositools/fast-transient-analysis-pipeline.git
-  ref: 51c6e499477eaf37de718cb886a2852d864afa3f
+  ref: 60970b2b480fce9879588cc8d5f6c0ba23502e3c
   config: env/fta-pipe.config.yaml
 execution:
   default_executor: LocalExecutor

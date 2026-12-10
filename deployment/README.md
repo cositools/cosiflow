@@ -23,6 +23,17 @@ files from a release tag as a release asset. Keep actual site configuration,
 credentials, generated bundles, scientific data and logs outside the checkout.
 Generated bundles contain local filesystem paths and should not be published.
 
+## FasTP release pairing
+
+| COSIflow | FasTP | Validation |
+| --- | --- | --- |
+| `v1.0.0` | `v0.3.0` | Pinned by the `v1.0.0` deployment examples. Compose acceptance is recorded in the [COSIflow release notes](../CHANGELOG.md). Kubernetes support is experimental. |
+
+The current Compose and Kubernetes examples pin FasTP `v0.4.0` for
+`data/trigger`. For existing `site.yaml` files, copy the new FasTP
+`module-pipelines[].ref` from the corresponding example. Update the table when
+releasing the new verified pair.
+
 ## Install the command
 
 Use Python 3.9+ and Git on the administration host. Run the commands from the

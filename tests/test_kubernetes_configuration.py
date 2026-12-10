@@ -44,6 +44,8 @@ class KubernetesConfigurationTests(unittest.TestCase):
         self.assertEqual(pod["spec"]["containers"][0]["command"], ["bash", "/home/gamma/kubernetes-worker.sh"])
         runtime = next(item for item in result["bootstrap.json"] if item["metadata"]["name"] == "cosiflow-runtime")
         self.assertEqual(runtime["data"]["AIRFLOW__CORE__EXECUTOR"], "LocalExecutor,KubernetesExecutor")
+        self.assertEqual(runtime["data"]["COSI_TRIGGER_DIR"], "/home/gamma/workspace/data/trigger")
+        self.assertIn({"configMapRef": {"name": "cosiflow-runtime"}}, pod["spec"]["containers"][0]["envFrom"])
 
     def test_source_and_interpreters_have_identical_paths_for_all_tasks(self):
         bundle = renderer.render(self.site)

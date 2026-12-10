@@ -28,7 +28,7 @@ run. The current default Compose files were not changed by this port.
 | 3 | Run `init_pipelines` with `pipeline_branch=GeD` and the agreed data challenge/input selections | Run succeeds; source, background, orientation and response products exist; background-window preparation succeeds; record paths from this run |
 | 4 | Verify the GeD input set on disk, then run `cosidag_GeD` | Input resolver selects the staged products; ExternalPython calls and scientific outputs succeed; state finalization remains correct |
 
-Both scientific COSIDAGs monitor the current `data/tdrss` layout. Check the
+Both scientific COSIDAGs monitor `data/trigger` with the updated FasTP checkout. Check the
 initializer's destination setting against that layout before triggering; do
 not assume a different selected destination is monitored automatically. Check
 branch-specific filenames and current `file_patterns` to avoid feeding the

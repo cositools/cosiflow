@@ -31,7 +31,9 @@ configure_runtime() {
         export MAILHOG_WEBUI_URL="http://${HOST_IP:-127.0.0.1}:${MAILHOG_WEBUI_PORT:-8025}"
         export COSIFLOW_HOME_URL="${AIRFLOW__WEBSERVER__BASE_URL%/}/heasarcbrowser"
     fi
-    mkdir -p "${COSI_DATA_DIR:?COSI_DATA_DIR is required}"/{obs,transient,tdrss,maps,source}
+    local data_dir="${COSI_DATA_DIR:?COSI_DATA_DIR is required}"
+    export COSI_TRIGGER_DIR="${COSI_TRIGGER_DIR:-${data_dir%/}/trigger}"
+    mkdir -p -- "$data_dir"/{obs,transient,maps,source} "$COSI_TRIGGER_DIR"
 }
 
 admin_exists_exactly() {

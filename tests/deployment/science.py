@@ -149,8 +149,7 @@ else:
 
 # Phase 1: initialise the science products directory for the GeD/DC4 pipeline.
 # eps_time=50 sets the sliding window for trigger detection to 50 seconds.
-init = run("init_pipelines", pipeline_branch="GeD", destination="tdrss",
-           data_challenge="DC4", eps_time=50)
+init = run("init_pipelines", pipeline_branch="GeD", data_challenge="DC4", eps_time=50)
 
 # Retrieve the products directory path from the task XCOM output.
 paths = init["create_products_dir"]

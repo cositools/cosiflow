@@ -175,6 +175,15 @@ class RuntimeSecretValidationTests(unittest.TestCase):
                     errors = VALIDATOR.validate_environment("runtime")
                 self.assertIn(expected, errors)
 
+    def test_explicit_trigger_directory_must_be_absolute_and_not_root(self):
+        for value, reason in (("relative/trigger", "an absolute path"), ("/", "the filesystem root")):
+            with self.subTest(value=value):
+                environment = valid_environment()
+                environment["COSI_TRIGGER_DIR"] = value
+                with patch.dict(os.environ, environment, clear=True):
+                    errors = VALIDATOR.validate_environment("runtime")
+                self.assertTrue(any("COSI_TRIGGER_DIR" in error and reason in error for error in errors))
+
     def test_sqlalchemy_dsn_escapes_user_password_and_database(self):
         environment = valid_environment()
         environment["POSTGRES_PASSWORD"] = "password:/@ with spaces"
