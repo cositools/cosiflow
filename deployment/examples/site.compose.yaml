@@ -4,7 +4,7 @@ deployment:
   name: cosiflow-example
   mode: compose
 application:
-  image: cosiflow-airflow:site
+  image: ghcr.io/cositools/cosiflow-airflow@sha256:f666f6aa529d1cff75f7894ed5e55af8a36e17b58c392fa6ca325979c2d75cdf
   public_url: http://127.0.0.1:18081
 module-pipelines:
 - name: fast-transient-analysis-pipeline

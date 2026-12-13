@@ -4,7 +4,7 @@ deployment:
   name: cosiflow-cluster-example
   mode: kubernetes
 application:
-  image: registry.example.org/cosi/cosiflow:rc
+  image: ghcr.io/cositools/cosiflow-kubernetes@sha256:a8859e2bab225f4c67a08bd7739df60b6bfc614b0f0a5d4ad599930e667eab0b
   public_url: http://127.0.0.1:18081
 module-pipelines:
 - name: fast-transient-analysis-pipeline
