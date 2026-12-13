@@ -177,7 +177,30 @@ clean installation belong to the subsequent acceptance phase.
 generic `module-pipelines` installation Jobs, default executor selection,
 component/worker placement, resources and spec-hashed bootstrap Jobs. The original
 JSON renderer remains compatible. The new CLI does not provision cluster,
-namespace, database, NFS or Secret infrastructure. Follow the
-[operational Kubernetes deployment guide](https://github.com/cositools/cosiflow/blob/HEAD/deployment/README.md#test-3-isolated-kubernetes-installation)
-to check the deployment account's Kubernetes permissions before deploying
-and verify Airflow health before triggering the acceptance DAGs.
+namespace, database, NFS or Secret infrastructure. See the
+[deployment checks](#deployment-checks) before deploying or starting acceptance.
+
+## Deployment checks
+
+The operational procedure is in `deployment/README.md` in your COSIflow
+checkout, under **Test 3: isolated Kubernetes installation**. Use the context
+and namespace from your `site.yaml` to check access with the deployment account:
+
+```bash
+kubectl --context YOUR-CONTEXT auth can-i get namespace/YOUR-NAMESPACE
+```
+
+After deploying, expose the webserver locally with a port-forward and check
+Airflow before starting any acceptance DAGs:
+
+```bash
+# Leave this running while checking Airflow from another terminal.
+kubectl --context YOUR-CONTEXT -n YOUR-NAMESPACE \
+  port-forward service/cosiflow-webserver 18082:8080
+```
+
+```bash
+curl -fsS http://127.0.0.1:18082/health
+```
+
+Confirm that `scheduler.status` and `metadatabase.status` are both `healthy`.
