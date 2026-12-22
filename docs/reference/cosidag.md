@@ -441,3 +441,18 @@ route unchanged FasTP DAGs. With neither configured, existing defaults are
 preserved and no Kubernetes SDK import is required. An explicit `{}` opts out
 of site routing. See [execution profiles](../getting-started/kubernetes.md)
 for precedence, affinity and configuration examples.
+
+## BEARS task messages
+
+Beside email, every COSIDAG task sends a generic BEARS failure alert after its
+final attempt, for example
+`[ERROR]:[COSIFLOW]:TASK_FAILED: dag=...; task=...; run=...; try=...; reason=...; log=...`.
+
+Pipelines own their success or summary messages. Call `send_bears_message`
+from a final task, using the pipeline's own source and event names:
+
+```python
+from bears_notifications import send_bears_message  # type: ignore
+
+send_bears_message("INFO", "BACKEND_COMPLETE", f"input={l0}; l2_files={n}", source="BACKEND")
+```
