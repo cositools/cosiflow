@@ -15,13 +15,14 @@ x-airflow-common-environment: &airflow-common-environment
   POSTGRES_USER: ${POSTGRES_USER:-airflow_user}
   POSTGRES_DB: ${POSTGRES_DB:-airflow_db}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+  COSI_DATA_DIR: ${COSI_DATA_DIR:-/home/gamma/workspace/data}
+  COSI_TRIGGER_DIR: ${COSI_TRIGGER_DIR:-${COSI_DATA_DIR:-/home/gamma/workspace/data}/trigger}
   PYTHONDONTWRITEBYTECODE: "1"
 
 x-airflow-init-environment: &airflow-init-environment
   AIRFLOW_ADMIN_USERNAME: ${AIRFLOW_ADMIN_USERNAME:-admin}
   AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL:-admin@localhost}
   AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?AIRFLOW_ADMIN_PASSWORD is required}
-  COSI_DATA_DIR: ${COSI_DATA_DIR:-/home/gamma/workspace/data}
 
 x-airflow-runtime-environment: &airflow-runtime-environment
   GCN_DB_HOST: gcn-mysql
@@ -47,12 +48,10 @@ x-airflow-runtime-environment: &airflow-runtime-environment
   AIRFLOW__SMTP__SMTP_MAIL_FROM: donotreply@cosiflow.alert.errors.it
   AIRFLOW__SMTP__SMTP_STARTTLS: "False"
   AIRFLOW__SMTP__SMTP_SSL: "False"
-  COSI_DATA_DIR: ${COSI_DATA_DIR:-/home/gamma/workspace/data}
   COSI_INPUT_DIR: ${COSI_INPUT_DIR:-/home/gamma/workspace/data/input}
   COSI_LOG_DIR: ${COSI_LOG_DIR:-/home/gamma/workspace/log}
   COSI_OBS_DIR: ${COSI_OBS_DIR:-/home/gamma/workspace/data/obs}
   COSI_TRANSIENT_DIR: ${COSI_TRANSIENT_DIR:-/home/gamma/workspace/data/transient}
-  COSI_TRIGGER_DIR: ${COSI_TRIGGER_DIR:-/home/gamma/workspace/data/tdrss}
   COSI_MAPS_DIR: ${COSI_MAPS_DIR:-/home/gamma/workspace/data/maps}
   COSI_SOURCE_DIR: ${COSI_SOURCE_DIR:-/home/gamma/workspace/data/source}
   GCN_CONSUMER_TOPICS: ${GCN_CONSUMER_TOPICS:-gcn.classic.text.FERMI_GBM_FIN_POS,gcn.classic.text.FERMI_GBM_FLT_POS,gcn.classic.text.FERMI_GBM_GND_POS,gcn.classic.text.FERMI_GBM_POS_TEST,gcn.classic.text.FERMI_GBM_SUBTHRESH,gcn.classic.text.SWIFT_BAT_GRB_LC,gcn.classic.text.SWIFT_BAT_GRB_POS_ACK,gcn.classic.text.SWIFT_BAT_GRB_POS_TEST,gcn.classic.text.SWIFT_BAT_QL_POS,gcn.classic.text.SWIFT_BAT_SCALEDMAP}

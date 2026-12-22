@@ -65,6 +65,7 @@ def runtime_environment(root: Path, airflow_script: str) -> dict[str, str]:
             "PATH": f"{fake_bin}:{environment['PATH']}",
             "COSI_RUNTIME_HOME": str(ENV_DIR),
             "COSI_DATA_DIR": str(root / "data"),
+            "COSI_TRIGGER_DIR": "",
             "AIRFLOW__WEBSERVER__SECRET_KEY": "review22-web-secret-key",
             "AIRFLOW__CORE__INTERNAL_API_SECRET_KEY": "review22-api-secret-key",
             "AIRFLOW__CORE__FERNET_KEY": (
@@ -88,7 +89,7 @@ def runtime_environment(root: Path, airflow_script: str) -> dict[str, str]:
 
 class Review22EntrypointTests(unittest.TestCase):
     FAKE_AIRFLOW = """#!/bin/sh
-python3 -c 'import json, os, sys; json.dump({"args": sys.argv[1:], "base_url": os.environ.get("AIRFLOW__WEBSERVER__BASE_URL"), "home_url": os.environ.get("COSIFLOW_HOME_URL")}, open(os.environ["CAPTURE_FILE"], "w"))' "$@"
+python3 -c 'import json, os, sys; json.dump({"args": sys.argv[1:], "base_url": os.environ.get("AIRFLOW__WEBSERVER__BASE_URL"), "home_url": os.environ.get("COSIFLOW_HOME_URL"), "trigger_dir": os.environ.get("COSI_TRIGGER_DIR")}, open(os.environ["CAPTURE_FILE"], "w"))' "$@"
 exit "${FAKE_EXIT_STATUS:-0}"
 """
 
@@ -131,6 +132,19 @@ exit "${FAKE_EXIT_STATUS:-0}"
         self.assertEqual(
             capture["home_url"], "http://127.0.0.1:18080/heasarcbrowser"
         )
+
+    def test_entrypoint_creates_and_exports_the_trigger_directory(self):
+        result, capture = self.run_mode("scheduler")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        default = Path(capture["trigger_dir"])
+        self.assertEqual(default.parts[-2:], ("data", "trigger"))
+        self.assertTrue(default.is_dir())
+
+        override = default.parent / "site-trigger"
+        result, capture = self.run_mode("scheduler", COSI_TRIGGER_DIR=str(override))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(capture["trigger_dir"], str(override))
+        self.assertTrue(override.is_dir())
 
     def test_explicit_public_url_override_is_preserved(self):
         result, capture = self.run_mode(
@@ -179,6 +193,16 @@ while :; do sleep 0.1; done
 
 
 class Review22ComposeTests(unittest.TestCase):
+    def test_trigger_directory_is_shared_by_init_and_runtime(self):
+        for override in ("", "/shared/alerts"):
+            with self.subTest(override=override):
+                services = resolved_compose(COSI_DATA_DIR="/shared/data", COSI_TRIGGER_DIR=override)["services"]
+                for name in ("airflow-init", "airflow-webserver", "airflow-scheduler"):
+                    self.assertEqual(
+                        services[name]["environment"]["COSI_TRIGGER_DIR"],
+                        override or "/shared/data/trigger",
+                    )
+
     def test_runtime_is_split_into_single_process_services(self):
         services = resolved_compose()["services"]
         self.assertNotIn("airflow", services)

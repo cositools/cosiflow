@@ -97,7 +97,7 @@ The SSL client is not bundled; point `COSIFLOW_BEARS_CLIENT_HOST_DIR` at a check
 | `COSI_LOG_DIR` | `/home/gamma/workspace/log` | Pipeline-configurable log path |
 | `COSI_OBS_DIR` | `/home/gamma/workspace/data/obs` | Observation data |
 | `COSI_TRANSIENT_DIR` | `/home/gamma/workspace/data/transient` | Transient products |
-| `COSI_TRIGGER_DIR` | `/home/gamma/workspace/data/tdrss` | Trigger data |
+| `COSI_TRIGGER_DIR` | `${COSI_DATA_DIR}/trigger` | Trigger data written and monitored by FasTP |
 | `COSI_MAPS_DIR` | `/home/gamma/workspace/data/maps` | Map products |
 | `COSI_SOURCE_DIR` | `/home/gamma/workspace/data/source` | Source products |
 
@@ -106,10 +106,19 @@ Compose bind-mounts host `data/heasarc` at the `COSI_DATA_DIR` default and host
 `COSI_LOG_DIR` is a separate environment contract and is not that Airflow log
 mount.
 
-`COSI_DATA_DIR` must be an absolute path and cannot be `/`. The entrypoint
-validates it before creating the `obs`, `transient`, `tdrss`, `maps`, and
-`source` subdirectories. Missing, relative, and filesystem-root values fail
-without starting Airflow.
+`COSI_DATA_DIR` and an explicit `COSI_TRIGGER_DIR` must be absolute paths below
+the filesystem root. The entrypoint creates the `obs`, `transient`, `maps`, and
+`source` subdirectories and the configured trigger directory. By default the
+trigger directory is `data/heasarc/trigger` on a Compose host and `data/trigger`
+within the shared Kubernetes volume. FasTP uses the same path for staging and
+for monitoring in both science DAGs.
+
+For an existing deployment, finish active FasTP runs before switching. Keep
+historical trigger products at their original paths to retain access from
+existing runs. COSIDAG tracks processed inputs by path, so moving historical
+products into `trigger` can make them eligible for processing again. A Compose
+site can explicitly set `COSI_TRIGGER_DIR` to its legacy container path while
+preparing a migration.
 
 ## Container mount isolation
 
